@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFix - Cyber Security Terminal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Audiowide&display=swap" rel="stylesheet">
+</head>
+<style>
+    /* CYBER-DECK 2025 - DESIGN SYSTEM */
+
+:root {
+  /* Color Palette */
+  --color-background: #0d0d1a;
+  --color-surface: rgba(23, 23, 43, 0.5);
+  --color-surface-alt: rgba(13, 13, 26, 0.7);
+  --color-border: rgba(0, 246, 255, 0.2);
+  --color-border-hover: rgba(0, 246, 255, 0.6);
+  
+  --color-text-primary: #e0e0e0;
+  --color-text-secondary: #8c8ca0;
+  
+  --color-accent-primary: #00f6ff; /* Cyan */
+  --color-accent-secondary: #ff00ff; /* Magenta */
+  --color-accent-success: #00ff7f; /* Spring Green */
+  
+  --glow-primary: 0 0 5px var(--color-accent-primary), 0 0 10px var(--color-accent-primary), 0 0 15px var(--color-accent-primary);
+  --glow-secondary: 0 0 5px var(--color-accent-secondary), 0 0 10px var(--color-accent-secondary);
+
+  /* Typography */
+  --font-family-main: 'Fira Code', monospace;
+  --font-family-display: 'Audiowide', cursive;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  
+  /* Spacing & Sizing */
+  --space-unit: 8px;
+  --header-height: 60px;
+  
+  /* Borders & Radius */
+  --radius: 0px;
+  --border-width: 1px;
+  
+  /* Transitions */
+  --transition-fast: 0.15s ease-out;
+  --transition-normal: 0.3s ease-out;
+}
+
+/* Base & Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-family-main);
+  color: var(--color-text-primary);
+  background-color: var(--color-background);
+  font-size: var(--font-size-md);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent-primary) var(--color-surface);
+}
+
+body {
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-accent-primary);
+  border: 2px solid var(--color-background);
+}
+
+/* Background Effects */
+.background-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image:
+    linear-gradient(rgba(0, 246, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 246, 255, 0.07) 1px, transparent 1px);
+  background-size: 30px 30px;
+  z-index: -2;
+}
+
+.scanline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(13, 13, 26, 0) 0%,
+    rgba(13, 13, 26, 0.5) 50%,
+    rgba(13, 13, 26, 0) 100%
+  );
+  animation: scan 8s linear infinite;
+  z-index: -1;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+/* Main Layout */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.main-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--space-unit) * 3);
+  background: var(--color-surface-alt);
+  border-bottom: var(--border-width) solid var(--color-border);
+  backdrop-filter: blur(10px);
+  flex-shrink: 0;
+  z-index: 100;
+}
+
+.main-content {
+  flex-grow: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.content-section {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--transition-normal), transform var(--transition-normal);
+  pointer-events: none;
+  padding: calc(var(--space-unit) * 2);
+}
+
+.content-section.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+/* Header & Navigation */
+.logo-container {
+  margin-right: auto;
+}
+
+.logo-text {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-xl);
+  color: var(--color-accent-primary);
+  text-shadow: var(--glow-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+  position: relative;
+}
+
+.logo-icon {
+  animation: rotate-glitch 5s linear infinite;
+}
+
+@keyframes rotate-glitch {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(0deg); }
+  21% { transform: rotate(10deg); }
+  22% { transform: rotate(-10deg); }
+  23% { transform: rotate(0deg); }
+  60% { transform: rotate(0deg); }
+  61% { transform: rotate(5deg) scale(1.2); }
+  62% { transform: rotate(0deg) scale(1); }
+  100% { transform: rotate(0deg); }
+}
+
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+}
+
+.nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-unit);
+  padding: var(--space-unit) calc(var(--space-unit) * 2);
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  position: relative;
+  transition: color var(--transition-fast), text-shadow var(--transition-fast);
+}
+
+.nav-button:hover {
+  color: var(--color-accent-primary);
+  text-shadow: var(--glow-primary);
+}
+
+.nav-button.active {
+  color: var(--color-accent-primary);
+  background: var(--color-surface);
+  text-shadow: var(--glow-primary);
+}
+
+.nav-button .badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: var(--color-accent-secondary);
+    color: white;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: bold;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(50%, -50%);
+    box-shadow: var(--glow-secondary);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+  margin-left: calc(var(--space-unit) * 3);
+}
+
+.stats-display {
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+  color: var(--color-accent-success);
+}
+
+/* Control Buttons (Generic) */
+.control-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-unit);
+  padding: var(--space-unit) calc(var(--space-unit) * 2);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-main);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.control-button:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-accent-primary);
+  box-shadow: inset 0 0 10px rgba(0, 246, 255, 0.2);
+}
+
+.control-button.primary {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-background);
+  text-shadow: none;
+}
+
+.control-button.primary:hover {
+  box-shadow: var(--glow-primary);
+}
+
+.control-button.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* Editor Section */
+.editor-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.editor-tabs {
+  display: flex;
+  flex-shrink: 0;
+  background-color: var(--color-surface-alt);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.editor-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+  padding: calc(var(--space-unit) * 1.5);
+  background: transparent;
+  border: none;
+  border-right: var(--border-width) solid var(--color-border);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+.editor-tab:hover {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+.editor-tab.active {
+  background: var(--color-background);
+  color: var(--color-accent-primary);
+}
+.tab-close-btn {
+  background: none; border: none; color: inherit; cursor: pointer; opacity: 0.5; transition: opacity var(--transition-fast);
+}
+.editor-tab:hover .tab-close-btn { opacity: 1; }
+.tab-close-btn:hover { color: var(--color-accent-secondary); }
+
+.editor-main {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.editor-window {
+  flex-grow: 1;
+  display: flex;
+  background-color: var(--color-background);
+  border: var(--border-width) solid var(--color-border);
+  border-top: none;
+  overflow: hidden;
+}
+.line-numbers {
+  padding: var(--space-unit);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+}
+.code-input {
+  flex-grow: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-text-primary);
+  padding: var(--space-unit);
+  resize: none;
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+}
+.editor-statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-unit);
+  background: var(--color-surface-alt);
+  border-top: var(--border-width) solid var(--color-border);
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+}
+.status-group { display: flex; align-items: center; gap: var(--space-unit); }
+.status-separator { width: 1px; height: 12px; background: var(--color-border); }
+
+
+/* Analysis & Fix Sections */
+.analysis-layout, .fix-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.analysis-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(var(--space-unit) * 2);
+  background: var(--color-surface-alt);
+  border: var(--border-width) solid var(--color-border);
+  margin-bottom: calc(var(--space-unit) * 2);
+}
+.analysis-header h2 {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  color: var(--color-accent-primary);
+}
+.scrollable-content {
+    overflow-y: auto;
+    flex-grow: 1;
+    padding-right: var(--space-unit);
+}
+
+/* Placeholder styles */
+.placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--color-text-secondary);
+}
+.placeholder-icon-large {
+    color: var(--color-accent-primary);
+    opacity: 0.3;
+    margin-bottom: calc(var(--space-unit) * 2);
+    animation: icon-pulse 4s ease-in-out infinite;
+}
+@keyframes icon-pulse {
+    50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+/* Scan Progress */
+.scan-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-unit);
+  margin-top: calc(var(--space-unit) * 2);
+  width: 250px;
+}
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background-color: var(--color-accent-primary);
+  transition: width var(--transition-normal);
+  box-shadow: var(--glow-primary);
+}
+.progress-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Vulnerability Results */
+.vulnerability-summary {
+  padding: var(--space-unit) * 2;
+  border: 1px solid var(--color-accent-secondary);
+  margin-bottom: var(--space-unit) * 2;
+  background: rgba(255, 0, 255, 0.05);
+}
+.vulnerability-item {
+  padding: calc(var(--space-unit) * 2);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  margin-bottom: var(--space-unit);
+  transition: all var(--transition-fast);
+}
+.vulnerability-item:hover {
+  border-color: var(--color-border-hover);
+  transform: translateY(-2px);
+}
+.vuln-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-unit); }
+.vuln-title { font-weight: bold; }
+.vuln-location { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.vuln-severity {
+    padding: 2px 8px;
+    font-size: var(--font-size-sm);
+    font-weight: bold;
+    color: var(--color-background);
+}
+.vuln-severity.critical { background: var(--color-accent-secondary); }
+.vuln-severity.high { background: #ff8c00; }
+.vuln-severity.medium { background: #ffd700; }
+.vuln-severity.low { background: var(--color-accent-success); }
+.vuln-code, .vuln-recommendation {
+  background: var(--color-background);
+  padding: var(--space-unit);
+  margin-top: var(--space-unit);
+  border: 1px solid var(--color-border);
+}
+
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(13, 13, 26, 0.8);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  transition: opacity var(--transition-normal);
+}
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 500px;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border-hover);
+  box-shadow: 0 0 30px rgba(0, 246, 255, 0.2);
+  z-index: 1001;
+  transition: all var(--transition-normal);
+}
+.modal.hidden, .modal-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.modal-header { display: flex; justify-content: space-between; padding: var(--space-unit) * 2; border-bottom: 1px solid var(--color-border); }
+.modal-header h3 { color: var(--color-accent-primary); }
+.modal-close-btn { background:none; border:none; color: var(--color-text-secondary); cursor: pointer; font-size: 20px; }
+.modal-body { padding: var(--space-unit) * 2; }
+
+.file-type-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-unit); }
+.file-type-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-unit);
+    padding: var(--space-unit) * 2;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.file-type-option:hover {
+    background: var(--color-accent-primary);
+    color: var(--color-background);
+    box-shadow: var(--glow-primary);
+    transform: scale(1.05);
+}
+.file-type-icon { font-size: 24px; }
+
+
+/* Notification Overlay */
+.notification-overlay {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 2000;
+    transition: all var(--transition-normal);
+}
+.notification-overlay.hidden {
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+}
+.notification-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-unit);
+    padding: var(--space-unit) * 2;
+    background: var(--color-accent-success);
+    color: var(--color-background);
+    border: 1px solid var(--color-accent-success);
+    box-shadow: 0 0 15px var(--color-accent-success);
+}
+.confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+
+/* Utility */
+.hidden { display: none !important; }
+</style>
+<body>
+    <div class="background-grid"></div>
+    <div class="scanline"></div>
+
+    <div class="app-container">
+        <header class="main-header">
+            <div class="logo-container">
+                <h1 class="logo-text" data-text="[CODEFIX]">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-icon"><path d="M8 9.58011L2.69995 12.0001L8 14.4201" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9.58011L21.3001 12.0001L16 14.4201" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.9102 6.25L11.0902 17.75" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>[CODEFIX]</span>
+                </h1>
+            </div>
+            <nav class="main-nav" role="navigation">
+                <button class="nav-button active" id="nav-code" aria-selected="true">
+                    <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    Editor
+                </button>
+                <button class="nav-button" id="nav-risk" aria-selected="false">
+                    <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    Threat Analysis
+                    <div class="badge hidden" id="risk-badge">0</div>
+                </button>
+                <button class="nav-button" id="nav-fix" aria-selected="false">
+                   <span class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.09003 12L10.5 13.41L14.91 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    Auto-Resolve
+                </button>
+            </nav>
+            <div class="header-controls">
+                 <div class="stats-display" id="achievement-display">
+                    <span class="stats-icon">🏆</span>
+                    <span class="stats-value" id="achievement-count">0</span>
+                </div>
+                <button class="theme-toggle" id="theme-toggle" title="Toggle Scanlines">
+                    <span class="theme-icon">⚡</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section id="code-section" class="content-section active">
+                <div class="editor-layout">
+                    <div class="editor-tabs" role="tablist">
+                         </div>
+                    <div class="editor-main">
+                        <div class="editor-window">
+                            <div class="line-numbers" id="line-numbers">1</div>
+                            <textarea id="code-textarea" class="code-input" spellcheck="false" aria-label="Code editor"></textarea>
+                        </div>
+                        <div class="editor-statusbar">
+                             <div class="status-group">
+                                <span id="cursor-position">Ln 1, Col 1</span>
+                                <span class="status-separator"></span>
+                                <span id="current-language">HTML</span>
+                            </div>
+                            <div class="status-group">
+                                <button class="control-button" id="add-file" title="New File">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                                <button class="control-button primary" id="preview-code" title="Launch Preview">
+                                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 19L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12L12 5L19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                    Launch
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="risk-section" class="content-section">
+                 <div class="analysis-layout">
+                    <div class="analysis-header">
+                        <h2>Threat Analysis Matrix</h2>
+                         <button class="control-button primary" id="analyze-risks">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Initiate Scan
+                        </button>
+                    </div>
+                    <div class="analysis-results scrollable-content" id="risk-results">
+                        <div class="placeholder">
+                            <div class="placeholder-icon-large">
+                               <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/></svg>
+                            </div>
+                            <h3>System Standby</h3>
+                            <p>Awaiting scan initiation to analyze code for OWASP vulnerabilities.</p>
+                            <div class="scan-progress hidden" id="scan-progress">
+                                <div class="progress-bar" id="progress-fill"></div>
+                                <span class="progress-text" id="progress-text">Scanning...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="fix-section" class="content-section">
+                <div class="analysis-layout">
+                    <div class="analysis-header">
+                        <h2>Auto-Resolve Protocol</h2>
+                        <button class="control-button primary disabled" id="apply-fixes" disabled>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.09003 12L10.5 13.41L14.91 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Apply All Fixes
+                        </button>
+                    </div>
+                    <div class="fix-results scrollable-content" id="fix-results">
+                         <div class="placeholder">
+                            <div class="placeholder-icon-large">
+                               <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.5 14H18.5C19.9 14 21 12.9 21 11.5C21 10.1 19.9 9 18.5 9H16.88" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14H5.5C4.1 14 3 12.9 3 11.5C3 10.1 4.1 9 5.5 9H7.12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 9H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9V14.5C12 15.9 13.1 17 14.5 17H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14H8.5C9.9 14 11 15.1 11 16.5C11 17.9 9.9 19 8.5 19H5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                            <h3>No Fixes Available</h3>
+                            <p>Run a threat analysis scan to generate fix protocols.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-overlay hidden" id="add-file-modal-overlay"></div>
+    <div class="modal hidden" id="add-file-modal">
+        <div class="modal-header">
+            <h3>// Initialize New File</h3>
+            <button class="modal-close-btn" aria-label="Close modal">×</button>
+        </div>
+        <div class="modal-body">
+            <p>// Select filetype protocol:</p>
+            <div class="file-type-selector">
+                <button class="file-type-option" data-type="html">
+                    <span class="file-type-icon">📄</span>
+                    <span>index.html</span>
+                </button>
+                <button class="file-type-option" data-type="css">
+                    <span class="file-type-icon">🎨</span>
+                    <span>style.css</span>
+                </button>
+                <button class="file-type-option" data-type="js">
+                    <span class="file-type-icon">⚡</span>
+                    <span>script.js</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification-overlay hidden" id="success-overlay">
+        <div class="notification-content">
+            <div class="notification-icon">🎉</div>
+            <p class="notification-message" id="success-message"></p>
+        </div>
+        <div id="confetti" class="confetti-container"></div>
+    </div>
+
+</body>
+<script>
+
+const state = {
+  files: {
+    'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Website</title>
+</head>
+<body>
+    <h1>Welcome to my website!</h1>
+    <p>This is a sample HTML file.</p>
+    <div id="content"></div>
+</body>
+</html>`,
+    'style.css': `/* Sample CSS */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-color: #f0f0f0;
+}
+
+h1 {
+    color: #333;
+    text-align: center;
+}
+
+p {
+    font-size: 16px;
+    line-height: 1.5;
+}`,
+    'app.js': `// Sample JavaScript with potential vulnerabilities
+console.log("Hello, World!");
+
+// XSS Vulnerability Example
+function updateContent(userInput) {
+    document.getElementById("content").innerHTML = userInput;
+}
+
+// Code Injection Example
+function executeCode(code) {
+    eval(code);
+}
+
+// Insecure data handling
+localStorage.setItem("password", "admin123");
+
+// Event listener
+document.addEventListener("DOMContentLoaded", function() {
+    console.log("DOM loaded");
+    updateContent("<script>alert('XSS')</script>");
+});`
+  },
+  activeFile: 'index.html',
+  activeNav: 'code',
+  ui: {
+    animations: true,
+    achievements: []
+  },
+  vulnerabilities: [],
+  fixes: [],
+  stats: {
+    linesOfCode: 0,
+    securityScore: 100,
+    vulnerabilitiesFound: 0,
+    fixesApplied: 0
+  },
+  editor: {
+    lineNumbers: true,
+    currentLine: 1,
+    cursorPosition: { line: 1, column: 1 }
+  }
+};
+
+// Animation & UI Effects
+const effects = {
+  showNotification: (message, type = 'success') => {
+    const overlay = document.getElementById('success-overlay');
+    const messageEl = document.getElementById('success-message');
+    const iconEl = overlay.querySelector('.notification-icon');
+    
+    if (!overlay || !messageEl || !iconEl) return;
+
+    messageEl.textContent = message;
+    
+    // Customize for different notification types if needed
+    if (type === 'success') {
+        iconEl.textContent = '✅';
+        overlay.style.backgroundColor = 'var(--color-accent-success)';
+        overlay.style.boxShadow = '0 0 15px var(--color-accent-success)';
+    } else { // 'error' type
+        iconEl.textContent = '⚠️';
+        overlay.style.backgroundColor = 'var(--color-accent-secondary)';
+        overlay.style.boxShadow = '0 0 15px var(--color-accent-secondary)';
+    }
+
+    overlay.classList.remove('hidden');
+
+    // Auto-hide after 3 seconds
+    setTimeout(() => {
+      overlay.classList.add('hidden');
+    }, 3000);
+  }
+};
+
+// OWASP Vulnerability Analyzer (Logic remains the same)
+const owaspAnalyzer = {
+  vulnerabilityPatterns: [
+    { id: 'A03', name: 'Injection', patterns: [ { regex: /\.innerHTML\s*[=]/gi, severity: 'critical', description: 'XSS injection vulnerability through DOM manipulation', cwe: 'CWE-79' }, { regex: /eval\s*\(/gi, severity: 'critical', description: 'Code injection vulnerability detected', cwe: 'CWE-94' } ] },
+    { id: 'A02', name: 'Cryptographic Failures', patterns: [ { regex: /localStorage\.setItem\s*\(\s*['"]password/gi, severity: 'critical', description: 'Hardcoded credentials in localStorage', cwe: 'CWE-798' } ] },
+    { id: 'A05', name: 'Security Misconfiguration', patterns: [ { regex: /console\.log\s*\(/gi, severity: 'low', description: 'Debug information exposure in production', cwe: 'CWE-489' } ] }
+  ],
+  scanForVulnerabilities: (files) => {
+    const vulnerabilities = [];
+    let totalLines = 0;
+    Object.entries(files).forEach(([fileName, content]) => {
+      const lines = content.split('\n');
+      totalLines += lines.length;
+      lines.forEach((line, index) => {
+        owaspAnalyzer.vulnerabilityPatterns.forEach(category => {
+          category.patterns.forEach(pattern => {
+            if (line.match(pattern.regex)) {
+              vulnerabilities.push({
+                file: fileName,
+                line: index + 1,
+                snippet: line.trim().substring(0, 80) + (line.trim().length > 80 ? '...' : ''),
+                category: category.name,
+                owaspId: category.id,
+                type: pattern.description,
+                severity: pattern.severity,
+                cwe: pattern.cwe,
+                recommendation: owaspAnalyzer.getRecommendation(category.id)
+              });
+            }
+          });
+        });
+      });
+    });
+    state.stats.linesOfCode = totalLines;
+    state.stats.vulnerabilitiesFound = vulnerabilities.length;
+    state.stats.securityScore = Math.max(10, 100 - (vulnerabilities.length * 10));
+    return vulnerabilities;
+  },
+  getRecommendation: (owaspId) => {
+    const recommendations = {
+      'A03': 'Use textContent instead of innerHTML, implement input validation.',
+      'A02': 'Remove hardcoded credentials, use secure storage practices.',
+      'A05': 'Remove debug information in production builds.'
+    };
+    return recommendations[owaspId] || 'Review security best practices.';
+  }
+};
+
+
+// Core Application Logic
+const core = {
+  switchNav: (navId) => {
+    if (state.activeNav === navId) return;
+
+    document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`nav-${navId}`)?.classList.add('active');
+
+    document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+    document.getElementById(`${navId}-section`)?.classList.add('active');
+    
+    state.activeNav = navId;
+    core.updateAchievements(`navigation_${navId}`);
+  },
+
+  renderTabs: () => {
+    const tabContainer = document.querySelector('.editor-tabs');
+    if (!tabContainer) return;
+
+    tabContainer.innerHTML = Object.keys(state.files).map(fileName => {
+      const isActive = fileName === state.activeFile;
+      const icon = core.getFileIcon(fileName);
+      return `
+        <button class="editor-tab ${isActive ? 'active' : ''}" data-file="${fileName}" role="tab" aria-selected="${isActive}">
+          <span class="tab-icon">${icon}</span>
+          <span class="tab-name" ondblclick="core.startRename('${fileName}')" title="Double-click to rename">${fileName}</span>
+          <button class="tab-close-btn" data-file="${fileName}" title="Close file">×</button>
+        </button>
+      `;
+    }).join('');
+    core.attachTabListeners();
+  },
+  
+  attachTabListeners: () => {
+    document.querySelectorAll('.editor-tab').forEach(tab => {
+      tab.addEventListener('click', (e) => {
+        if (e.target.classList.contains('tab-close-btn') || e.target.tagName === 'INPUT') return;
+        core.switchFile(e.currentTarget.dataset.file);
+      });
+    });
+    document.querySelectorAll('.tab-close-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            core.deleteFile(e.currentTarget.dataset.file);
+        });
+    });
+  },
+
+  startRename: (fileKey) => {
+    const currentName = fileKey;
+    const newNameRaw = prompt("Enter new file name:", currentName);
+
+    if (newNameRaw === null) {
+        return; // User cancelled
+    }
+
+    const newName = newNameRaw.trim();
+
+    // Validation
+    if (!newName || newName === currentName) {
+        return; // Empty or same name
+    }
+    if (state.files.hasOwnProperty(newName)) {
+        effects.showNotification(`File "${newName}" already exists.`, 'error');
+        return;
+    }
+
+    // Rename logic
+    const content = state.files[currentName];
+    delete state.files[currentName];
+    state.files[newName] = content;
+
+    if (state.activeFile === currentName) {
+        state.activeFile = newName;
+    }
+
+    // Update UI
+    core.renderTabs();
+    core.updateStatusBar();
+    effects.showNotification(`Renamed to "${newName}"`, 'success');
+    core.updateAchievements('file_renamed');
+  },
+
+  deleteFile: (fileKey) => {
+    if (Object.keys(state.files).length <= 1) {
+      effects.showNotification('Cannot delete the last file.', 'error');
+      return;
+    }
+    if (confirm(`Are you sure you want to delete ${fileKey}?`)) {
+      delete state.files[fileKey];
+      if (state.activeFile === fileKey) {
+        state.activeFile = Object.keys(state.files)[0];
+        core.updateEditorContent();
+      }
+      core.renderTabs();
+      effects.showNotification(`File "${fileKey}" deleted.`, 'success');
+      core.updateAchievements('file_deleted');
+    }
+  },
+  
+  getFileIcon: (fileName) => {
+      const ext = fileName.split('.').pop();
+      if (ext === 'html') return '📄';
+      if (ext === 'css') return '🎨';
+      if (ext === 'js') return '⚡️';
+      return '📝';
+  },
+
+  switchFile: (fileName) => {
+    if (state.activeFile === fileName) return;
+    const codeEditor = document.getElementById('code-textarea');
+    if (state.activeFile && codeEditor) {
+      state.files[state.activeFile] = codeEditor.value;
+    }
+    state.activeFile = fileName;
+    core.updateEditorContent();
+    core.renderTabs();
+    core.updateStatusBar();
+    core.updateAchievements('file_switch');
+  },
+
+  updateEditorContent: () => {
+      const codeEditor = document.getElementById('code-textarea');
+      if (codeEditor) {
+          codeEditor.value = state.files[state.activeFile] || '';
+          core.updateLineNumbers();
+          codeEditor.focus();
+      }
+  },
+
+  updateLineNumbers: () => {
+    const codeEditor = document.getElementById('code-textarea');
+    const lineNumbers = document.getElementById('line-numbers');
+    if (!codeEditor || !lineNumbers) return;
+    const lineCount = codeEditor.value.split('\n').length;
+    lineNumbers.innerHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+  },
+
+  updateStatusBar: () => {
+    const cursorPosEl = document.getElementById('cursor-position');
+    const languageEl = document.getElementById('current-language');
+    const codeEditor = document.getElementById('code-textarea');
+
+    if (cursorPosEl && codeEditor) {
+        const pos = codeEditor.selectionStart;
+        const text = codeEditor.value.slice(0, pos);
+        const lines = text.split('\n');
+        const line = lines.length;
+        const col = lines[lines.length - 1].length + 1;
+        cursorPosEl.textContent = `Ln ${line}, Col ${col}`;
+    }
+    if (languageEl && state.activeFile) {
+        const ext = state.activeFile.split('.').pop();
+        languageEl.textContent = ext.toUpperCase();
+    }
+  },
+
+  openPreviewInNewTab: () => {
+    const codeEditor = document.getElementById('code-textarea');
+    if (state.activeFile) {
+        state.files[state.activeFile] = codeEditor.value;
+    }
+    
+    let htmlContent = state.files['index.html'] || '';
+    const cssContent = state.files['style.css'] || '';
+    const jsContent = state.files['app.js'] || '';
+
+    let previewHTML = htmlContent;
+    if (cssContent) {
+        previewHTML = previewHTML.replace('</head>', `<style>${cssContent}</style></head>`);
+    }
+    if (jsContent) {
+        previewHTML = previewHTML.replace('</body>', `<script>${jsContent}</script></body>`);
+    }
+
+    const blob = new Blob([previewHTML], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    URL.revokeObjectURL(url);
+    effects.showNotification('Preview launched in new tab.', 'success');
+    core.updateAchievements('preview_opened');
+  },
+
+  analyzeCode: () => {
+    const analyzeBtn = document.getElementById('analyze-risks');
+    if (!analyzeBtn) return;
+    
+    const codeEditor = document.getElementById('code-textarea');
+    if (state.activeFile) {
+        state.files[state.activeFile] = codeEditor.value;
+    }
+
+    core.showScanProgress();
+    analyzeBtn.disabled = true;
+    analyzeBtn.innerHTML = `<span>Scanning...</span>`;
+
+    setTimeout(() => {
+      state.vulnerabilities = owaspAnalyzer.scanForVulnerabilities(state.files);
+      core.renderVulnerabilityResults(state.vulnerabilities);
+
+      analyzeBtn.disabled = false;
+      analyzeBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Initiate Scan`;
+      document.getElementById('scan-progress')?.classList.add('hidden');
+      
+      const applyFixesBtn = document.getElementById('apply-fixes');
+      if(applyFixesBtn) {
+          applyFixesBtn.disabled = state.vulnerabilities.length === 0;
+          applyFixesBtn.classList.toggle('disabled', state.vulnerabilities.length === 0);
+      }
+
+      core.updateNavigationBadges();
+      core.updateAchievements('analysis_complete');
+      effects.showNotification(`Analysis complete. Found ${state.vulnerabilities.length} issues.`, 'success');
+    }, 2500);
+  },
+
+  showScanProgress: () => {
+    const progressEl = document.getElementById('scan-progress');
+    const fillEl = document.getElementById('progress-fill');
+    const textEl = document.getElementById('progress-text');
+    if (!progressEl || !fillEl || !textEl) return;
+    
+    progressEl.classList.remove('hidden');
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += 20;
+        fillEl.style.width = `${progress}%`;
+        if(progress >= 100) clearInterval(interval);
+    }, 500);
+  },
+
+  renderVulnerabilityResults: (vulnerabilities) => {
+    const resultsContainer = document.getElementById('risk-results');
+    if (!resultsContainer) return;
+
+    if (vulnerabilities.length === 0) {
+        resultsContainer.innerHTML = `<div class="placeholder"><div class="placeholder-icon-large">✅</div><h3>System Secure</h3><p>No vulnerabilities detected.</p></div>`;
+        return;
+    }
+
+    let html = `<div class="vulnerability-summary"><h3>⚠️ ${vulnerabilities.length} Threats Detected</h3></div>`;
+    vulnerabilities.forEach(vuln => {
+        html += `
+            <div class="vulnerability-item">
+                <div class="vuln-header">
+                    <div>
+                        <div class="vuln-title">${vuln.owaspId}: ${vuln.type}</div>
+                        <div class="vuln-location">${vuln.file}:${vuln.line}</div>
+                    </div>
+                    <span class="vuln-severity ${vuln.severity}">${vuln.severity.toUpperCase()}</span>
+                </div>
+                <div class="vuln-code"><code>${vuln.snippet}</code></div>
+                <div class="vuln-recommendation"><strong>Recommendation:</strong> ${vuln.recommendation}</div>
+            </div>`;
+    });
+    resultsContainer.innerHTML = html;
+  },
+  
+    addFile: (type) => {
+        let newName = `new_file.${type}`;
+        let counter = 1;
+        while(state.files[newName]) {
+            newName = `new_file_${counter}.${type}`;
+            counter++;
+        }
+        
+        const templates = {
+            html: `<!DOCTYPE html>\n<html>\n<head>\n  <title>New Page</title>\n</head>\n<body>\n</body>\n</html>`,
+            css: `/* New CSS File */`,
+            js: `// New JavaScript File`
+        };
+        
+        state.files[newName] = templates[type];
+        state.activeFile = newName;
+        
+        core.renderTabs();
+        core.updateEditorContent();
+        core.hideModal('add-file-modal');
+        effects.showNotification(`File "${newName}" created.`, 'success');
+    },
+
+    updateNavigationBadges: () => {
+        const riskBadge = document.getElementById('risk-badge');
+        if (riskBadge) {
+            const count = state.vulnerabilities.length;
+            if (count > 0) {
+                riskBadge.textContent = count;
+                riskBadge.classList.remove('hidden');
+            } else {
+                riskBadge.classList.add('hidden');
+            }
+        }
+    },
+
+    updateAchievements: (type) => {
+        if (!state.ui.achievements.includes(type)) {
+            state.ui.achievements.push(type);
+            const countEl = document.getElementById('achievement-count');
+            if (countEl) countEl.textContent = state.ui.achievements.length;
+        }
+    },
+
+    showModal: (modalId) => {
+        document.getElementById(modalId)?.classList.remove('hidden');
+        document.getElementById(`${modalId}-overlay`)?.classList.remove('hidden');
+    },
+
+    hideModal: (modalId) => {
+        document.getElementById(modalId)?.classList.add('hidden');
+        document.getElementById(`${modalId}-overlay`)?.classList.add('hidden');
+    }
+};
+
+// Event Listeners
+const initEventListeners = () => {
+    // Navigation
+    document.querySelectorAll('.nav-button').forEach(btn => {
+        btn.addEventListener('click', () => core.switchNav(btn.id.replace('nav-', '')));
+    });
+
+    // Editor
+    const codeEditor = document.getElementById('code-textarea');
+    if (codeEditor) {
+        codeEditor.addEventListener('input', core.updateLineNumbers);
+        codeEditor.addEventListener('keyup', core.updateStatusBar);
+        codeEditor.addEventListener('click', core.updateStatusBar);
+        codeEditor.addEventListener('scroll', () => {
+            const lineNumbers = document.getElementById('line-numbers');
+            if(lineNumbers) lineNumbers.scrollTop = codeEditor.scrollTop;
+        });
+    }
+
+    // Controls
+    document.getElementById('preview-code')?.addEventListener('click', core.openPreviewInNewTab);
+    document.getElementById('analyze-risks')?.addEventListener('click', core.analyzeCode);
+    document.getElementById('add-file')?.addEventListener('click', () => core.showModal('add-file-modal'));
+
+    // Modal
+    document.querySelectorAll('.modal-close-btn, .modal-overlay').forEach(el => {
+        el.addEventListener('click', () => {
+            const modal = el.closest('.modal');
+            if (modal) {
+                core.hideModal(modal.id);
+            } else {
+                // Fallback for clicking on the overlay directly
+                core.hideModal('add-file-modal');
+            }
+        });
+    });
+    document.querySelectorAll('.file-type-option').forEach(btn => {
+        btn.addEventListener('click', () => core.addFile(btn.dataset.type));
+    });
+};
+
+// Make core globally accessible for inline event handlers like ondblclick
+window.core = core;
+
+// Initialize Application
+const init = () => {
+  console.log('Initializing Cyber-Deck 2025...');
+  core.renderTabs();
+  core.updateEditorContent();
+  core.updateStatusBar();
+  initEventListeners();
+  effects.showNotification('System Online. Welcome to CODEFIX.', 'success');
+};
+
+document.addEventListener('DOMContentLoaded', init);    C
+</script>
+</html>
